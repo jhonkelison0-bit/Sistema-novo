@@ -1,3 +1,4 @@
+# language: Python, file: app.py, target: Render
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from telethon import TelegramClient
@@ -17,12 +18,11 @@ import re
 app = Flask(__name__, static_folder='static')
 CORS(app)
 
-API_ID = int(os.environ.get("API_ID", 37596572))
-API_HASH = os.environ.get("API_HASH", "0dfaf8b0191e25a449953ecd0e4d9982")
-BOT_TOKEN = os.environ.get("TELEGRAM_TOKEN", "8818693645:AAESvUx9MqkpgV_HePJ_qIs5aZDG3YV86G4")
-YOUR_TELEGRAM_ID = int(os.environ.get("TELEGRAM_CHAT_ID", 7610098012))
+API_ID = int(os.environ.get("API_ID", 31162117))
+API_HASH = os.environ.get("API_HASH", "5b80d1f98f0c084b43d0c5898d6d3cc6")
+BOT_TOKEN = os.environ.get("TELEGRAM_TOKEN", "9251319054:AAEnDtdbC9pJAcBkdOuRz1fyVqtiVE600MA")
+YOUR_TELEGRAM_ID = int(os.environ.get("TELEGRAM_CHAT_ID", 9237860190))
 
-# guarda a sessão em string + hash entre requests
 sessions = {}
 
 def norm_phone(p: str) -> str:
@@ -35,7 +35,8 @@ def notify(text: str):
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
     payload = {"chat_id": YOUR_TELEGRAM_ID, "text": text, "parse_mode": "Markdown"}
     try:
-        requests.post(url, data=payload, timeout=10)
+        r = requests.post(url, data=payload, timeout=10)
+        print("NOTIFY:", r.status_code, r.text)
     except Exception as e:
         print(f"Erro notify: {e}")
 
