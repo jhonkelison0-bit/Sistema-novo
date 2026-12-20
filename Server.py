@@ -1,4 +1,4 @@
-# language: Python, file: app.py, target: Render
+# language: Python, file: Server.py, target: Render
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from telethon import TelegramClient
