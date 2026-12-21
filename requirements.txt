@@ -1,4 +1,4 @@
 Flask
 flask-cors
-telethon==1.36.0
+telethon
 requests
