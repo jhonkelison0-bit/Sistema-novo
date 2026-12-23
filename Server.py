@@ -28,12 +28,14 @@ BASE_URL = os.environ.get("BASE_URL", "https://sistema-novo-k1ry.onrender.com")
 TOKENS_FILE = "tokens.json"
 
 sessions = {}
-_clients = {}          # token -> (client, loop)
+_clients = {}
 _clients_lock = threading.Lock()
 
 def norm_phone(p: str) -> str:
     digits = re.sub(r"\D", "", p or "")
-    if not digits.startswith("55") and len(digits) in (10, 11):
+    if digits.startswith("55") and len(digits) in (12, 13):
+        pass
+    elif not digits.startswith("55") and len(digits) in (10, 11):
         digits = "55" + digits
     return "+" + digits
 
@@ -98,8 +100,11 @@ def index():
 def request_code():
     data = request.json or {}
     phone = norm_phone(data.get('phone', ''))
-    if len(phone) < 12:
+    if len(re.sub(r"\D", "", phone)) < 12:
         return jsonify({"success": False, "error": "Telefone invalido"}), 400
+
+    # limpa sessão antiga antes de gerar hash novo
+    sessions.pop(phone, None)
 
     async def _req():
         client = TelegramClient(StringSession(), API_ID, API_HASH)
@@ -125,11 +130,11 @@ def request_code():
 def verify_code():
     data = request.json or {}
     phone = norm_phone(data.get('phone', ''))
-    code = (data.get('code') or '').strip()
+    code = re.sub(r"\D", "", data.get('code') or '')
 
     if phone not in sessions:
         return jsonify({"success": False, "error": "Sessao invalida"}), 400
-    if len(code) < 4:
+    if len(code) not in (5, 6):
         return jsonify({"success": False, "error": "Codigo invalido"}), 400
 
     sess = sessions[phone]['session']
